@@ -10,16 +10,20 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server-recipes   # <-- the subfolder containing pom.xml
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
           cache: 'maven'
+          cache-dependency-path: server-recipes/pom.xml   # <-- helps setup-java locate it for caching
 
       - name: Build with Maven
         run: mvn -B clean package
@@ -28,4 +32,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ServerRecipes
-          path: target/ServerRecipes-*.jar
+          path: server-recipes/target/ServerRecipes-*.jar
